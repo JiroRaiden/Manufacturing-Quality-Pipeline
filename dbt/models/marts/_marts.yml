@@ -1,0 +1,66 @@
+version: 2
+models:
+  - name: dim_date
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+  - name: dim_product_grade
+    columns:
+      - name: product_grade_key
+        data_tests: [unique, not_null]
+  - name: dim_failure_mode
+    columns:
+      - name: failure_mode_key
+        data_tests: [unique, not_null]
+  - name: dim_tool
+    description: Tools inferred from drops in tool wear. The source has no tool id.
+    columns:
+      - name: tool_key
+        data_tests: [unique, not_null]
+  - name: fact_production
+    description: One row per produced unit.
+    columns:
+      - name: unit_id
+        data_tests: [unique, not_null]
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: product_grade_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_product_grade'), field: product_grade_key}
+      - name: tool_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_tool'), field: tool_key}
+      - name: label_status
+        description: Whether the source's failure flag and failure modes agree.
+  - name: fact_unit_failure
+    description: One row per unit and failure mode.
+    columns:
+      - name: unit_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fact_production'), field: unit_id}
+      - name: failure_mode_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_failure_mode'), field: failure_mode_key}
+  - name: mart_daily_quality
+    columns:
+      - name: production_date
+        data_tests: [unique, not_null]
+  - name: mart_failure_modes
+    columns:
+      - name: mode_code
+        data_tests: [unique, not_null]
+  - name: mart_grade_quality
+    columns:
+      - name: product_grade
+        data_tests: [unique, not_null]

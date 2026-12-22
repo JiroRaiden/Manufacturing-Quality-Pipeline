@@ -1,0 +1,7 @@
+.env
+data/landing/
+reports/
+__pycache__/
+.pytest_cache/
+dbt/target/
+dbt/logs/

@@ -1,0 +1,22 @@
+version: 2
+models:
+  - name: stg_sensor_readings
+    description: One row per unit with its machine sensor readings.
+    columns:
+      - name: unit_id
+        data_tests: [unique, not_null]
+  - name: stg_production_records
+    description: One row per unit with its product details and failure flags.
+    columns:
+      - name: unit_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_sensor_readings'), field: unit_id}
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: product_grade
+        data_tests:
+          - accepted_values:
+              arguments: {values: [L, M, H]}
